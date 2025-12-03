@@ -24,7 +24,10 @@ A modern event management application built with Next.js and Express.js, featuri
 - Express.js
 - SQLite (sql.js)
 - OpenAI API integration
-- Docxtemplater for document generation
+- Python (for document generation)
+  - python-docx (Word document manipulation)
+  - pdf2image + Poppler (thumbnail generation)
+  - LibreOffice (DOCX to PDF conversion)
 
 ## Setup Instructions
 
@@ -32,7 +35,9 @@ A modern event management application built with Next.js and Express.js, featuri
 
 - Node.js 18+ installed
 - npm or yarn package manager
+- Python 3.8+ installed
 - OpenAI API key (for AI chat feature)
+- LibreOffice (for thumbnail generation - optional)
 
 ### 1. Clone the Repository
 
@@ -46,8 +51,11 @@ cd effect-web
 ```bash
 cd backend
 
-# Install dependencies
+# Install Node.js dependencies
 npm install
+
+# Install Python dependencies (required for document generation)
+pip install python-docx pdf2image
 
 # Create environment file
 cp .env.example .env
@@ -60,7 +68,58 @@ npm start
 
 The backend will run on `http://localhost:3001`
 
-### 3. Frontend Setup
+### 3. Python Dependencies (Document Generation)
+
+The backend uses Python scripts for document generation. Install the required packages:
+
+```bash
+# Required for document generation
+pip install python-docx
+
+# Optional - for thumbnail generation
+pip install pdf2image
+```
+
+#### LibreOffice (Optional - for thumbnails)
+
+LibreOffice is required for generating document thumbnails (converts DOCX to PDF to PNG).
+
+**Windows:**
+```bash
+# Download and install from https://www.libreoffice.org/download/download/
+# Or using winget:
+winget install --id TheDocumentFoundation.LibreOffice
+```
+
+**macOS:**
+```bash
+brew install --cask libreoffice
+```
+
+**Linux (Ubuntu/Debian):**
+```bash
+sudo apt install libreoffice
+```
+
+#### Poppler (Optional - for thumbnails)
+
+Required by pdf2image for PDF to image conversion.
+
+**Windows:**
+1. Download from https://github.com/osber/poppler/releases
+2. Extract and add the `bin` folder to your PATH
+
+**macOS:**
+```bash
+brew install poppler
+```
+
+**Linux (Ubuntu/Debian):**
+```bash
+sudo apt install poppler-utils
+```
+
+### 4. Frontend Setup
 
 ```bash
 cd frontend
@@ -74,7 +133,7 @@ npm run dev
 
 The frontend will run on `http://localhost:3000`
 
-### 4. Configure OpenAI API Key
+### 5. Configure OpenAI API Key
 
 To enable the AI chat assistant:
 
@@ -91,10 +150,12 @@ To enable the AI chat assistant:
 ```
 afekt-web/
 ├── backend/
-│   ├── server.js          # Express server & API routes
-│   ├── database.js        # SQLite database setup
-│   ├── .env               # Environment variables
-│   ├── uploads/           # Uploaded files (templates, images)
+│   ├── server.js              # Express server & API routes
+│   ├── database.js            # SQLite database setup
+│   ├── generate_docx.py       # Python script for document generation
+│   ├── generate_thumbnail.py  # Python script for thumbnail generation
+│   ├── .env                   # Environment variables
+│   ├── uploads/               # Uploaded files (templates, images)
 │   └── package.json
 │
 ├── frontend/
