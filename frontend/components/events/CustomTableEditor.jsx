@@ -4,13 +4,14 @@ import { useState, useEffect, useCallback } from 'react';
 import { Plus, Trash2, Save } from 'lucide-react';
 import { eventTablesApi } from '@/lib/api';
 
-// Fixed column structure - reordered so quantity is last (far left in RTL)
+// Fixed column structure - reordered so notes is last (far left in RTL)
 const COLUMNS = [
   { key: 'item_name', label: 'מוצר', type: 'text' },
   { key: 'quoted_price', label: 'מחיר מצוטט', type: 'number' },
   { key: 'actual_price', label: 'מחיר בפועל', type: 'number' },
   { key: 'profit_loss', label: 'רווח/הפסד', type: 'calculated' },
   { key: 'quantity', label: 'כמות', type: 'number' },
+  { key: 'notes', label: 'הערות', type: 'text' },
 ];
 
 export default function CustomTableEditor({ eventId, onTableChange }) {
@@ -74,6 +75,7 @@ export default function CustomTableEditor({ eventId, onTableChange }) {
       quantity: '',
       quoted_price: '',
       actual_price: '',
+      notes: '',
     };
     setRows([...rows, newRow]);
     setHasChanges(true);
@@ -199,7 +201,7 @@ export default function CustomTableEditor({ eventId, onTableChange }) {
                     </div>
                   </td>
 
-                  {/* Quantity (כמות) - now last (far left in RTL) */}
+                  {/* Quantity (כמות) */}
                   <td className="p-2">
                     <input
                       type="number"
@@ -208,6 +210,17 @@ export default function CustomTableEditor({ eventId, onTableChange }) {
                       onChange={(e) => updateCell(rowIndex, 'quantity', e.target.value)}
                       placeholder="0"
                       className="w-full h-9 px-3 bg-white/[0.04] border border-white/[0.08] rounded-lg text-white text-sm focus:border-[#8B5CF6]/50 outline-none placeholder-white/30 text-center"
+                    />
+                  </td>
+
+                  {/* Notes (הערות) - leftmost column in RTL */}
+                  <td className="p-2">
+                    <input
+                      type="text"
+                      value={row.notes || ''}
+                      onChange={(e) => updateCell(rowIndex, 'notes', e.target.value)}
+                      placeholder="הערות"
+                      className="w-full h-9 px-3 bg-white/[0.04] border border-white/[0.08] rounded-lg text-white text-sm focus:border-[#8B5CF6]/50 outline-none placeholder-white/30"
                     />
                   </td>
 

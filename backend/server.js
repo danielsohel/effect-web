@@ -639,14 +639,16 @@ app.post('/api/generate-document', async (req, res) => {
         const profitLoss = quotedPrice - actualPrice;
         const total = quantity * quotedPrice; // סה"כ = כמות × מחיר מצוטט
 
-        // Column order: מוצר, מחיר יחידה (was מחיר מצוטט), מחיר בפועל, רווח/הפסד, כמות, סה"כ
+        // Column order: מוצר, מחיר יחידה (was מחיר מצוטט), מחיר בפועל, רווח/הפסד, כמות, סה"כ, הערות
+        // הערות is LAST = LEFTMOST in RTL
         return [
           String(row.item_name || ''),
           String(row.quoted_price || ''),
           String(row.actual_price || ''),
           String(profitLoss),
           String(row.quantity || ''),
-          String(total), // סה"כ column
+          String(total), // סה"כ - calculated
+          String(row.notes || ''), // הערות - LEFTMOST in RTL (last in array)
         ];
       }
     };
@@ -655,19 +657,24 @@ app.post('/api/generate-document', async (req, res) => {
     const allRows = Array.isArray(tableData.rows) ? tableData.rows : [];
     let allColumns = Array.isArray(tableData.columns) ? tableData.columns : [];
 
-    // Add סה"כ column for PDF (always added at the end)
+    // Add סה"כ and הערות columns for PDF
     // Also rename "מחיר מצוטט" to "מחיר יחידה" for PDF
-    const pdfColumns = allColumns.map(col => col === 'מחיר מצוטט' ? 'מחיר יחידה' : col);
+    // Remove הערות from allColumns first (it will be added at the end to be LEFTMOST in RTL)
+    const pdfColumns = allColumns
+      .filter(col => col !== 'הערות')
+      .map(col => col === 'מחיר מצוטט' ? 'מחיר יחידה' : col);
     pdfColumns.push('סה"כ');
+    pdfColumns.push('הערות'); // הערות is LAST = LEFTMOST in RTL
 
     // Filter rows based on selectedRows (if provided)
     const filteredRows = selectedRows
       ? allRows.filter((_, index) => selectedRows[index])
       : allRows;
 
-    // For columns, add the new סה"כ column to the selection (always included)
+    // For columns, add סה"כ and הערות to the selection (always included)
+    // Note: we removed הערות from original columns, so we need to add 2 trues
     const extendedSelectedColumns = selectedColumns
-      ? [...selectedColumns, true] // Add סה"כ as always selected
+      ? [...selectedColumns.filter((_, i) => allColumns[i] !== 'הערות'), true, true] // Add סה"כ and הערות
       : null;
 
     // Filter columns based on selectedColumns (if provided)

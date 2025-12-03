@@ -117,15 +117,16 @@ export default function GenerateDocumentModal({ isOpen, onClose, eventId, eventN
     }
   };
 
-  // Convert row to cells array
+  // Convert row to cells array (matching COLUMNS order in CustomTableEditor)
   const rowToCells = (row) => {
     if (Array.isArray(row)) return row;
     return [
       row.item_name || '',
-      row.quantity || '',
       row.quoted_price || '',
       row.actual_price || '',
       ((parseFloat(row.quoted_price) || 0) - (parseFloat(row.actual_price) || 0)).toString(),
+      row.quantity || '',
+      row.notes || '',
     ];
   };
 
